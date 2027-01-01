@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0c10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="JPL SportBuzz" />
+  <title>JPL SportBuzz - Ready to Use App</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --bg-2: #12141b;
+      --card: #181b24;
+      --card-2: #1f2330;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #f5b942;
+      --gold-dark: #c98f1d;
+      --gold-soft: rgba(245, 185, 66, 0.14);
+      --green: #22c55e;
+      --red: #ef4444;
+      --border: #2a2f3e;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; min-height: 100vh; }
+    .app-shell { max-width: 480px; margin: 0 auto; min-height: 100vh; background: var(--bg); box-shadow: 0 0 40px rgba(0,0,0,0.6); }
+
+    /* Header */
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 14px; background: linear-gradient(180deg, #13161f 0%, #0b0c10 100%);
+      border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #0b0c10; display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 0.95rem; overflow: hidden; flex-shrink: 0;
+    }
+    .brand-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .brand-title { font-size: 1.02rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-title span { color: var(--gold); }
+    .brand-sub { font-size: 0.68rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .mode-badge {
+      font-size: 0.66rem; font-weight: 700; padding: 4px 7px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+    }
+    .mode-badge.admin { background: rgba(34, 197, 94, 0.15); color: var(--green); border-color: rgba(34,197,94,0.4); }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 10px; background: var(--card);
+      border: 1px solid var(--border); color: var(--text); display: flex;
+      align-items: center; justify-content: center; cursor: pointer; font-size: 0.95rem; padding: 0;
+    }
+    .install-chip {
+      display: none; padding: 6px 9px; border-radius: 9px; border: none;
+      background: var(--green); color: #052e16; font-weight: 800; font-size: 0.72rem; cursor: pointer;
+    }
+
+    /* Screens */
+    .screen { display: none; padding: 14px; animation: fadeIn 0.2s ease; }
+    .screen.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero-banner {
+      border-radius: 16px; padding: 18px;
+      background: linear-gradient(135deg, #1b2234 0%, #0f131d 60%, #2a2110 100%);
+      border: 1px solid rgba(245, 185, 66, 0.35); margin-bottom: 14px;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.7rem; font-weight: 700;
+      text-transform: uppercase; background: var(--gold-soft); color: var(--gold);
+      padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(245,185,66,0.3);
+    }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); display: inline-block; animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .hero-title { font-size: 1.22rem; font-weight: 800; margin: 10px 0 4px; }
+    .hero-sub { font-size: 0.8rem; color: var(--muted); margin: 0 0 12px; }
+    .hero-teams {
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(11,12,16,0.65); padding: 12px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .t-box { text-align: center; flex: 1; }
+    .t-code { font-size: 1rem; font-weight: 800; }
+    .t-score { font-size: 0.9rem; color: var(--gold); font-weight: 700; margin-top: 2px; }
+    .vs-pill { font-size: 0.72rem; font-weight: 800; color: var(--muted); padding: 4px 8px; border-radius: 999px; background: var(--card-2); }
+
+    .sec-head { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 8px; }
+    .sec-head h3 { margin: 0; font-size: 0.95rem; font-weight: 700; }
+    .sec-head span { font-size: 0.75rem; color: var(--gold); cursor: pointer; }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 13px; margin-bottom: 12px; }
+    .match-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+    .match-meta { display: flex; justify-content: space-between; font-size: 0.73rem; color: var(--muted); margin-bottom: 8px; }
+    .match-row { display: flex; justify-content: space-between; align-items: center; margin: 4px 0; }
+    .match-team { font-weight: 700; font-size: 0.92rem; }
+    .match-status { font-size: 0.76rem; color: var(--gold); margin-top: 6px; font-weight: 600; }
+
+    label { display: block; font-size: 0.76rem; color: var(--muted); margin: 8px 0 4px; }
+    input, select {
+      width: 100%; padding: 9px 11px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg-2); color: var(--text); font-size: 0.9rem; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--gold); }
+    .btn {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: none;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #0b0c10; font-weight: 800; font-size: 0.9rem; cursor: pointer; margin-top: 10px;
+    }
+    .btn-sec { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-sm { width: auto; margin: 0; padding: 4px 8px; font-size: 0.72rem; border-radius: 7px; }
+
+    .lock-banner {
+      background: rgba(245, 185, 66, 0.1); border: 1px dashed rgba(245, 185, 66, 0.45);
+      border-radius: 12px; padding: 12px; text-align: center; font-size: 0.82rem; color: var(--gold); margin-bottom: 12px;
+    }
+    .admin-only { display: none; }
+    body.is-admin .admin-only { display: block; }
+    body.is-admin .viewer-only { display: none; }
+
+    .scoreboard-main {
+      text-align: center; padding: 16px; border-radius: 14px;
+      background: linear-gradient(180deg, #1b202e 0%, #10131b 100%);
+      border: 1px solid rgba(245,185,66,0.3); margin-bottom: 12px;
+    }
+    .big-score { font-size: 2.5rem; font-weight: 900; color: var(--gold); line-height: 1.1; }
+    .score-sub { font-size: 0.86rem; color: var(--muted); margin-top: 6px; }
+    .balls-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 10px; }
+    .chip {
+      min-width: 29px; height: 29px; border-radius: 50%; padding: 0 6px;
+      background: var(--card-2); border: 1px solid var(--border);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 800;
+    }
+    .chip.four { background: var(--green); color: #052e16; border-color: var(--green); }
+    .chip.six { background: var(--gold); color: #0b0c10; border-color: var(--gold); }
+    .chip.out { background: var(--red); color: #fff; border-color: var(--red); }
+    .pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .pad button {
+      margin: 0; padding: 13px 6px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-weight: 800; font-size: 0.98rem; cursor: pointer;
+    }
+    .pad button.p-gold { background: var(--gold); color: #0b0c10; border-color: var(--gold); }
+    .pad button.p-green { background: var(--green); color: #052e16; border-color: var(--green); }
+    .pad button.p-red { background: var(--red); color: #fff; border-color: var(--red); }
+
+    .pill-tabs { display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; }
+    .pill {
+      padding: 7px 14px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+      background: var(--card); border: 1px solid var(--border); color: var(--muted); cursor: pointer; white-space: nowrap;
+    }
+    .pill.active { background: var(--gold); color: #0b0c10; border-color: var(--gold); }
+    .player-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .player-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; text-align: center; cursor: pointer;
+    }
+    .avatar {
+      width: 52px; height: 52px; border-radius: 50%; margin: 0 auto 8px;
+      background: linear-gradient(135deg, #2b3245, #181b24); border: 2px solid var(--gold);
+      display: flex; align-items: center; justify-content: center; font-weight: 900; color: var(--gold); font-size: 1.05rem;
+    }
+    .p-name { font-size: 0.88rem; font-weight: 700; }
+    .p-role { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    .profile-hero {
+      background: linear-gradient(135deg, #1b2234, #0f131d); border: 1px solid rgba(245,185,66,0.4);
+      border-radius: 16px; padding: 18px; text-align: center; margin-bottom: 12px;
+    }
+    .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .stat-box { background: var(--bg-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 6px; }
+    .stat-val { font-size: 1.2rem; font-weight: 900; color: var(--gold); }
+    .stat-lbl { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 8px 5px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-size: 0.74rem; }
+    .pts { color: var(--gold); font-weight: 800; }
+
+    .list-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.84rem; gap: 8px;
+    }
+    .list-row:last-child { border-bottom: none; }
+
+    .swatches { display: flex; gap: 10px; margin-top: 8px; }
+    .swatch { width: 34px; height: 34px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
+    .swatch.active { border-color: #fff; transform: scale(1.08); }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 480px; background: rgba(15, 17, 24, 0.96); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px; z-index: 30;
+    }
+    .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.66rem; color: var(--muted); cursor: pointer; padding: 4px 2px; font-weight: 600; }
+    .nav-item .ico { font-size: 1.15rem; }
+    .nav-item.active { color: var(--gold); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+      z-index: 50; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card { width: 100%; max-width: 340px; background: var(--card); border: 1px solid var(--gold); border-radius: 16px; padding: 18px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-logo" id="headerLogo">JPL</div>
+        <div style="min-width:0;">
+          <div class="brand-title" id="headerTitle">JPL <span>SportBuzz</span></div>
+          <div class="brand-sub" id="headerSub">प्रीमियर लीग • लाईव्ह</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="install-chip" id="installChip" onclick="triggerInstall()">📲 इन्स्टॉल</button>
+        <span class="mode-badge" id="modeBadge">दर्शक</span>
+        <button class="icon-btn" id="lockToggleBtn" onclick="onLockBtnClick()" title="अ‍ॅडमिन लॉगिन / लॉक">🔒</button>
+      </div>
+    </div>
+
+    <!-- Home -->
+    <div id="home" class="screen active">
+      <div class="hero-banner">
+        <span class="hero-badge"><span class="live-dot"></span> LIVE MATCH</span>
+        <div class="hero-title" id="heroTourneyName">JPL SportBuzz</div>
+        <p class="hero-sub">सध्या सुरू असलेला सामना आणि थेट गुणफलक</p>
+        <div class="hero-teams" onclick="goScreen('scorer')" style="cursor:pointer;">
+          <div class="t-box">
+            <div class="t-code" id="heroTeamA">संघ अ</div>
+            <div class="t-score" id="heroScoreA">0/0 (0.0)</div>
+          </div>
+          <div class="vs-pill">VS</div>
+          <div class="t-box">
+            <div class="t-code" id="heroTeamB">संघ ब</div>
+            <div class="t-score">लवकरच</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-head">
+        <h3>📅 सामन्यांचे वेळापत्रक (Schedule)</h3>
+        <span class="admin-only" onclick="goScreen('settings')">+ नवीन जोडा</span>
+      </div>
+      <div id="homeMatchesList"></div>
+
+      <div class="sec-head">
+        <h3>🏆 गुणफलक (Points Table)</h3>
+        <span onclick="goScreen('squads')">संघ पहा →</span>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th>#</th><th>संघ</th><th>सा.</th><th>वि.</th><th>प.</th><th>गु.</th></tr></thead>
+          <tbody id="pointsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Scorer -->
+    <div id="scorer" class="screen">
+      <div class="viewer-only lock-banner">
+        🔒 सध्या <strong>दर्शक मोड (Read-Only)</strong> सुरू आहे. स्कोअर अपडेट करण्यासाठी वरच्या 🔒 बटनावर क्लिक करून ॲडमिन PIN टाका.
+      </div>
+      <div class="card admin-only">
+        <div class="grid-2">
+          <div><label>फलंदाजी संघ</label><select id="liveTeamSelect" onchange="updateLiveTeam()"></select></div>
+          <div><label>एकूण ओव्हर्स</label><input id="liveMaxOvers" type="number" min="1" value="6" onchange="updateLiveTeam()" /></div>
+        </div>
+      </div>
+      <div class="scoreboard-main">
+        <div style="font-size:0.84rem; color:var(--muted);" id="liveBatLabel">फलंदाजी संघ</div>
+        <div class="big-score" id="liveScoreText">0 / 0</div>
+        <div class="score-sub">
+          ओव्हर्स: <strong id="liveOversText" style="color:var(--text);">0.0</strong> / <span id="liveMaxOversText">6</span>
+          &nbsp;•&nbsp; CRR: <strong id="liveCrrText" style="color:var(--gold);">0.00</strong>
+        </div>
+        <div class="balls-row" id="liveBallsRow"></div>
+      </div>
+      <div class="card admin-only">
+        <div class="pad">
+          <button onclick="addRun(0)">0</button><button onclick="addRun(1)">1</button><button onclick="addRun(2)">2</button><button onclick="addRun(3)">3</button>
+          <button class="p-green" onclick="addRun(4)">4</button><button class="p-gold" onclick="addRun(6)">6</button>
+          <button onclick="addExtra('WD')">WD</button><button onclick="addExtra('NB')">NB</button>
+          <button class="p-red" style="grid-column: span 2;" onclick="addOut()">OUT (विकेट)</button>
+          <button onclick="undoAction()">↩ मागे</button><button onclick="resetInnings()">नवीन इनिंग</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Squads -->
+    <div id="squads" class="screen">
+      <div class="sec-head" style="margin-top:0;">
+        <h3>👥 संघ आणि खेळाडू (Squads)</h3>
+        <span class="admin-only" onclick="goScreen('settings')">+ खेळाडू जोडा</span>
+      </div>
+      <div class="pill-tabs" id="squadFilterTabs"></div>
+      <div class="player-grid" id="playersGrid"></div>
+    </div>
+
+    <!-- Profile -->
+    <div id="profile" class="screen">
+      <div id="playerProfileCard"></div>
+    </div>
+
+    <!-- Settings -->
+    <div id="settings" class="screen">
+      <div class="card" style="font-size:0.8rem; color:var(--muted);">
+        <strong style="color:var(--gold);">📲 मोबाईल होम स्क्रीनवर कसे घ्यावे?</strong><br/>
+        • <strong>Android (Chrome):</strong> <code>⋮</code> → <em>Add to Home screen</em> (किंवा वरचे <em>📲 इन्स्टॉल</em> बटण)<br/>
+        • <strong>iPhone (Safari):</strong> Share → <em>Add to Home Screen</em><br/>
+        • <strong>टीप:</strong> PWA इन्स्टॉलसाठी <code>https://</code> होस्टिंग (GitHub Pages / Netlify / Vercel) वापरा.
+      </div>
+
+      <div class="viewer-only card" style="text-align:center; padding:24px 16px;">
+        <div style="font-size:2rem; margin-bottom:8px;">🔒</div>
+        <h3 style="margin:0 0 6px;">फक्त ॲडमिनसाठी</h3>
+        <p style="font-size:0.84rem; color:var(--muted); margin:0 0 14px;">अपडेट करण्यासाठी ॲडमिन PIN टाकून अनलॉक करा.</p>
+        <button class="btn" onclick="openPinModal()">ॲडमिन अनलॉक करा</button>
+      </div>
+
+      <div class="admin-only">
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+          <div><div style="font-weight:700; color:var(--green);">✅ ॲडमिन मोड सुरू आहे</div><div style="font-size:0.74rem; color:var(--muted);">काम झाल्यावर पुन्हा लॉक करा</div></div>
+          <button class="btn btn-sec" style="width:auto; margin:0; padding:7px 12px;" onclick="logoutAdmin()">🔒 लॉक करा</button>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 8px; color:var(--gold);">🔑 ॲडमिन PIN बदला</h3>
+          <input id="newAdminPin" type="password" inputmode="numeric" placeholder="नवीन PIN (किमान 4 अंक)" />
+          <button class="btn btn-sec" onclick="changeAdminPin()">PIN अपडेट करा</button>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 8px; color:var(--gold);">🎨 लोगो, नाव आणि थीम</h3>
+          <label>स्पर्धेचे नाव</label><input id="cfgName" />
+          <label>टॅगलाईन / उपशीर्षक</label><input id="cfgSub" />
+          <label>लोगो अपलोड करा</label><input id="cfgLogoFile" type="file" accept="image/*" onchange="handleLogoUpload(event)" />
+          <label>थीम रंग</label>
+          <div class="swatches">
+            <div class="swatch active" style="background:#f5b942;" onclick="setTheme('#f5b942','#c98f1d', this)"></div>
+            <div class="swatch" style="background:#38bdf8;" onclick="setTheme('#38bdf8','#0284c7', this)"></div>
+            <div class="swatch" style="background:#22c55e;" onclick="setTheme('#22c55e','#15803d', this)"></div>
+            <div class="swatch" style="background:#f43f5e;" onclick="setTheme('#f43f5e','#be123c', this)"></div>
+          </div>
+          <button class="btn" onclick="saveBranding()">बदल जतन करा</button>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 8px; color:var(--gold);">➕ नवीन संघ जोडा</h3>
+          <input id="newTeamName" placeholder="संघाचे नाव" />
+          <button class="btn" onclick="addTeam()">संघ जोडा</button>
+          <div id="manageTeamsList" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 8px; color:var(--gold);">🏏 नवीन खेळाडू जोडा</h3>
+          <input id="newPlayerName" placeholder="खेळाडूचे नाव" />
+          <div class="grid-2">
+            <div><label>संघ</label><select id="newPlayerTeam"></select></div>
+            <div><label>भूमिका</label><select id="newPlayerRole"><option>फलंदाज</option><option>गोलंदाज</option><option>अष्टपैलू</option><option>यष्टिरक्षक</option></select></div>
+          </div>
+          <button class="btn" onclick="addPlayer()">खेळाडू जोडा</button>
+          <div id="managePlayersList" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 8px; color:var(--gold);">📅 सामना / निकाल जोडा</h3>
+          <div class="grid-2">
+            <div><label>संघ अ</label><select id="matchTeamA"></select></div>
+            <div><label>संघ ब</label><select id="matchTeamB"></select></div>
+          </div>
+          <div class="grid-2">
+            <div><label>तारीख / वेळ</label><input id="matchTime" placeholder="उदा. रविवार, 4 PM" /></div>
+            <div><label>निकाल</label><select id="matchResult"><option value="UPCOMING">आगामी</option><option value="A">संघ अ विजयी (+2)</option><option value="B">संघ ब विजयी (+2)</option></select></div>
+          </div>
+          <button class="btn" onclick="addMatch()">सामना जतन करा</button>
+          <div id="manageMatchesList" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 8px; color:var(--gold);">💾 डेटा बॅकअप / शेअर (JSON)</h3>
+          <div class="grid-2">
+            <button class="btn btn-sec" style="margin-top:0;" onclick="exportData()">⬇ Export JSON</button>
+            <button class="btn btn-sec" style="margin-top:0;" onclick="document.getElementById('importFile').click()">⬆ Import JSON</button>
+          </div>
+          <input id="importFile" type="file" accept=".json" style="display:none;" onchange="importData(event)" />
+          <button class="btn btn-danger" onclick="clearAllData()">सर्व डेटा पुसा (रिकामे करा)</button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <div class="nav-item active" data-screen="home" onclick="goScreen('home')"><span class="ico">🏠</span><span>होम</span></div>
+      <div class="nav-item" data-screen="scorer" onclick="goScreen('scorer')"><span class="ico">🏏</span><span>स्कोअरकार्ड</span></div>
+      <div class="nav-item" data-screen="squads" onclick="goScreen('squads')"><span class="ico">👥</span><span>संघ</span></div>
+      <div class="nav-item" data-screen="profile" onclick="goScreen('profile')"><span class="ico">⭐</span><span>खेळाडू</span></div>
+      <div class="nav-item" data-screen="settings" onclick="goScreen('settings')"><span class="ico">⚙️</span><span>सेटअप</span></div>
+    </nav>
+  </div>
+
+  <div class="modal-bg" id="pinModal">
+    <div class="modal-card">
+      <h3 style="margin:0 0 6px; color:var(--gold);">🔒 ॲडमिन अनलॉक</h3>
+      <p style="font-size:0.8rem; color:var(--muted); margin:0 0 10px;">डिफॉल्ट PIN: <strong>1234</strong></p>
+      <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN टाका" onkeydown="if(event.key==='Enter') verifyPin()" />
+      <div class="grid-2" style="margin-top:8px;">
+        <button class="btn btn-sec" onclick="closePinModal()">रद्द करा</button>
+        <button class="btn" onclick="verifyPin()">अनलॉक करा</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "jpl_sportbuzz_pwa_v5";
+    const PIN_KEY = "jpl_admin_pin_v5";
+    let isAdmin = false, deferredPrompt = null;
+
+    const emptyState = {
+      branding: { name: "JPL SportBuzz", sub: "प्रीमियर लीग • लाईव्ह", gold: "#f5b942", goldDark: "#c98f1d", logoData: "" },
+      teams: [], players: [], matches: [],
+      live: { team: "", maxOvers: 6, runs: 0, wickets: 0, balls: 0, log: [] },
+      selectedTeamFilter: "सर्व", selectedPlayerIndex: 0
+    };
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(emptyState);
+    const getPin = () => localStorage.getItem(PIN_KEY) || "1234";
+    const requireAdmin = () => { if (!isAdmin) { openPinModal(); return false; } return true; };
+
+    function applyAdminUI() {
+      document.body.classList.toggle("is-admin", isAdmin);
+      const badge = document.getElementById("modeBadge"), btn = document.getElementById("lockToggleBtn");
+      badge.textContent = isAdmin ? "ॲडमिन" : "दर्शक";
+      badge.classList.toggle("admin", isAdmin);
+      btn.textContent = isAdmin ? "🔓" : "🔒";
+    }
+    function onLockBtnClick() { if (isAdmin) logoutAdmin(); else openPinModal(); }
+    function openPinModal() { document.getElementById("pinInput").value = ""; document.getElementById("pinModal").classList.add("open"); setTimeout(() => document.getElementById("pinInput").focus(), 100); }
+    function closePinModal() { document.getElementById("pinModal").classList.remove("open"); }
+    function verifyPin() { if (document.getElementById("pinInput").value.trim() === getPin()) { isAdmin = true; closePinModal(); applyAdminUI(); } else alert("चुकीचा PIN!"); }
+    function logoutAdmin() { isAdmin = false; applyAdminUI(); }
+    function changeAdminPin() {
+      if (!requireAdmin()) return;
+      const np = document.getElementById("newAdminPin").value.trim();
+      if (np.length < 4) return alert("किमान 4 अंकी PIN टाका.");
+      localStorage.setItem(PIN_KEY, np); document.getElementById("newAdminPin").value = ""; alert("PIN बदलला!");
+    }
+
+    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); renderAll(); }
+    function goScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.toggle("active", n.dataset.screen === id));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function setTheme(primary, dark, el) {
+      if (!requireAdmin()) return;
+      state.branding.gold = primary; state.branding.goldDark = dark;
+      document.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
+      if (el) el.classList.add("active");
+      applyTheme(); save();
+    }
+    function applyTheme() {
+      document.documentElement.style.setProperty("--gold", state.branding.gold);
+      document.documentElement.style.setProperty("--gold-dark", state.branding.goldDark);
+      const parts = (state.branding.name || "JPL SportBuzz").split(" ");
+      document.getElementById("headerTitle").innerHTML = parts.length > 1 ? `${parts[0]} <span>${parts.slice(1).join(" ")}</span>` : `<span>${parts[0]}</span>`;
+      document.getElementById("headerSub").textContent = state.branding.sub;
+      document.getElementById("heroTourneyName").textContent = state.branding.name;
+      const logoEl = document.getElementById("headerLogo");
+      logoEl.innerHTML = state.branding.logoData ? `<img src="${state.branding.logoData}" alt="Logo" />` : (parts[0] || "JPL").slice(0, 3).toUpperCase();
+    }
+    function handleLogoUpload(e) {
+      if (!requireAdmin()) return;
+      const file = e.target.files[0]; if (!file) return;
+      const r = new FileReader(); r.onload = ev => { state.branding.logoData = ev.target.result; save(); }; r.readAsDataURL(file);
+    }
+    function saveBranding() {
+      if (!requireAdmin()) return;
+      const n = document.getElementById("cfgName").value.trim(), s = document.getElementById("cfgSub").value.trim();
+      if (n) state.branding.name = n; if (s) state.branding.sub = s; save(); alert("जतन केले!");
+    }
+
+    function updateLiveTeam() { if (!requireAdmin()) return; state.live.team = document.getElementById("liveTeamSelect").value; state.live.maxOvers = Math.max(1, parseInt(document.getElementById("liveMaxOvers").value) || 6); save(); }
+    function addRun(r) { if (!requireAdmin()) return; state.live.runs += r; state.live.balls += 1; state.live.log.push({ type: "run", runs: r, label: String(r) }); save(); }
+    function addExtra(lbl) { if (!requireAdmin()) return; state.live.runs += 1; state.live.log.push({ type: "extra", runs: 1, label: lbl }); save(); }
+    function addOut() { if (!requireAdmin()) return; state.live.wickets += 1; state.live.balls += 1; state.live.log.push({ type: "out", runs: 0, label: "W" }); save(); }
+    function undoAction() {
+      if (!requireAdmin()) return;
+      const last = state.live.log.pop(); if (!last) return;
+      state.live.runs -= last.runs;
+      if (last.type === "run" || last.type === "out") state.live.balls -= 1;
+      if (last.type === "out") state.live.wickets -= 1; save();
+    }
+    function resetInnings() { if (!requireAdmin()) return; if (!confirm("नवीन इनिंग?")) return; state.live.runs = 0; state.live.wickets = 0; state.live.balls = 0; state.live.log = []; save(); }
+
+    function addTeam() {
+      if (!requireAdmin()) return;
+      const name = document.getElementById("newTeamName").value.trim(); if (!name) return;
+      if (state.teams.some(t => t.name === name)) return alert("हा संघ आधीच आहे.");
+      state.teams.push({ name, p: 0, w: 0, l: 0, pts: 0 });
+      if (!state.live.team) state.live.team = name;
+      document.getElementById("newTeamName").value = ""; save();
+    }
+    function deleteTeam(i) {
+      if (!requireAdmin()) return;
+      const t = state.teams[i]; if (!t) return;
+      if (!confirm(`${t.name} हटवायचा का?`)) return;
+      state.teams.splice(i, 1);
+      state.players = state.players.filter(p => p.team !== t.name);
+      if (state.live.team === t.name) state.live.team = state.teams[0]?.name || "";
+      save();
+    }
+    function addPlayer() {
+      if (!requireAdmin()) return;
+      const name = document.getElementById("newPlayerName").value.trim(), team = document.getElementById("newPlayerTeam").value, role = document.getElementById("newPlayerRole").value;
+      if (!name || !team) return alert("नाव आणि संघ निवडा.");
+      state.players.push({ name, team, role, runs: 0, wk: 0, matches: 1 });
+      document.getElementById("newPlayerName").value = ""; save();
+    }
+    function deletePlayer(i) { if (!requireAdmin()) return; state.players.splice(i, 1); save(); }
+    function addMatch() {
+      if (!requireAdmin()) return;
+      const a = document.getElementById("matchTeamA").value, b = document.getElementById("matchTeamB").value;
+      const time = document.getElementById("matchTime").value.trim() || "लवकरच", res = document.getElementById("matchResult").value;
+      if (!a || !b || a === b) return alert("दोन वेगवेगळे संघ निवडा.");
+      let status = "आगामी सामना";
+      if (res === "A" || res === "B") {
+        const ta = state.teams.find(t => t.name === a), tb = state.teams.find(t => t.name === b);
+        if (ta && tb) { ta.p += 1; tb.p += 1; if (res === "A") { ta.w += 1; ta.pts += 2; tb.l += 1; status = `${a} विजयी`; } else { tb.w += 1; tb.pts += 2; ta.l += 1; status = `${b} विजयी`; } }
+      }
+      state.matches.unshift({ a, b, time, status });
+      document.getElementById("matchTime").value = ""; save();
+    }
+    function deleteMatch(i) { if (!requireAdmin()) return; state.matches.splice(i, 1); save(); }
+
+    function exportData() {
+      if (!requireAdmin()) return;
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = "jpl-data-backup.json"; a.click(); URL.revokeObjectURL(url);
+    }
+    function importData(e) {
+      if (!requireAdmin()) return;
+      const file = e.target.files[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try { const p = JSON.parse(ev.target.result); if (Array.isArray(p.teams) && Array.isArray(p.players) && Array.isArray(p.matches)) { state = p; save(); alert("Import झाले!"); } else alert("अवैध JSON."); }
+        catch { alert("त्रुटी आली."); }
+      };
+      r.readAsText(file);
+    }
+    function clearAllData() { if (!requireAdmin()) return; if (!confirm("सर्व डेटा कायमचे पुसायचा का?")) return; state = structuredClone(emptyState); save(); }
+    function openPlayer(i) { state.selectedPlayerIndex = i; save(); goScreen("profile"); }
+
+    function renderAll() {
+      applyAdminUI(); applyTheme();
+      document.getElementById("cfgName").value = state.branding.name;
+      document.getElementById("cfgSub").value = state.branding.sub;
+
+      const teamOpts = state.teams.length ? state.teams.map(t => `<option value="${t.name}">${t.name}</option>`).join("") : `<option value="">संघ उपलब्ध नाही</option>`;
+      ["liveTeamSelect", "newPlayerTeam", "matchTeamA", "matchTeamB"].forEach(id => {
+        const el = document.getElementById(id), prev = el.value;
+        el.innerHTML = teamOpts;
+        if (prev && state.teams.some(t => t.name === prev)) el.value = prev;
+      });
+      if (state.live.team && state.teams.some(t => t.name === state.live.team)) document.getElementById("liveTeamSelect").value = state.live.team;
+
+      const lv = state.live, ov = `${Math.floor(lv.balls / 6)}.${lv.balls % 6}`, crr = lv.balls > 0 ? ((lv.runs / lv.balls) * 6).toFixed(2) : "0.00";
+      document.getElementById("heroTeamA").textContent = lv.team || (state.teams[0]?.name || "संघ अ");
+      document.getElementById("heroTeamB").textContent = state.teams[1]?.name || "संघ ब";
+      document.getElementById("heroScoreA").textContent = `${lv.runs}/${lv.wickets} (${ov})`;
+
+      document.getElementById("liveBatLabel").textContent = lv.team || "फलंदाजी संघ";
+      document.getElementById("liveScoreText").textContent = `${lv.runs} / ${lv.wickets}`;
+      document.getElementById("liveOversText").textContent = ov;
+      document.getElementById("liveMaxOversText").textContent = lv.maxOvers;
+      document.getElementById("liveMaxOvers").value = lv.maxOvers;
+      document.getElementById("liveCrrText").textContent = crr;
+      document.getElementById("liveBallsRow").innerHTML = lv.log.slice(-12).map(b => `<span class="chip ${b.runs===4?'four':b.runs===6?'six':b.type==='out'?'out':''}">${b.label}</span>`).join("");
+
+      document.getElementById("homeMatchesList").innerHTML = state.matches.length
+        ? state.matches.map(m => `<div class="match-card"><div class="match-meta"><span>JPL टूर्नामेंट</span><span>${m.time}</span></div><div class="match-row"><span class="match-team">${m.a}</span><span style="color:var(--muted);">VS</span><span class="match-team">${m.b}</span></div><div class="match-status">${m.status}</div></div>`).join("")
+        : `<div class="card" style="color:var(--muted); font-size:0.84rem;">अजून कोणताही सामना नोंदवलेला नाही.</div>`;
+
+      const sorted = [...state.teams].sort((a, b) => b.pts - a.pts || b.w - a.w);
+      document.getElementById("pointsTableBody").innerHTML = sorted.length
+        ? sorted.map((t, i) => `<tr><td>${i+1}</td><td><strong>${t.name}</strong></td><td>${t.p}</td><td>${t.w}</td><td>${t.l}</td><td class="pts">${t.pts}</td></tr>`).join("")
+        : `<tr><td colspan="6" style="color:var(--muted);">अजून संघ जोडलेले नाहीत.</td></tr>`;
+
+      const filters = ["सर्व", ...state.teams.map(t => t.name)];
+      document.getElementById("squadFilterTabs").innerHTML = filters.map(f => `<div class="pill ${state.selectedTeamFilter===f?'active':''}" onclick="state.selectedTeamFilter='${f}'; save();">${f}</div>`).join("");
+
+      const visible = state.players.map((p, idx) => ({ ...p, idx })).filter(p => state.selectedTeamFilter === "सर्व" || p.team === state.selectedTeamFilter);
+      document.getElementById("playersGrid").innerHTML = visible.length
+        ? visible.map(p => `<div class="player-card" onclick="openPlayer(${p.idx})"><div class="avatar">${p.name.slice(0,2)}</div><div class="p-name">${p.name}</div><div class="p-role">${p.role} • ${p.team}</div></div>`).join("")
+        : `<p style="color:var(--muted); grid-column:span 2;">अजून कोणताही खेळाडू जोडलेला नाही.</p>`;
+
+      const pl = state.players[state.selectedPlayerIndex];
+      document.getElementById("playerProfileCard").innerHTML = pl
+        ? `<div class="profile-hero"><div class="avatar" style="width:72px;height:72px;font-size:1.4rem;">${pl.name.slice(0,2)}</div><h2 style="margin:6px 0 2px;">${pl.name}</h2><div style="color:var(--gold); font-size:0.86rem; font-weight:700;">${pl.role} • ${pl.team}</div><div class="stat-row"><div class="stat-box"><div class="stat-val">${pl.matches}</div><div class="stat-lbl">सामने</div></div><div class="stat-box"><div class="stat-val">${pl.runs}</div><div class="stat-lbl">धावा</div></div><div class="stat-box"><div class="stat-val">${pl.wk}</div><div class="stat-lbl">विकेट्स</div></div></div></div><button class="btn btn-sec" onclick="goScreen('squads')">← सर्व खेळाडू पहा</button>`
+        : `<div class="card" style="text-align:center; color:var(--muted);">अजून कोणताही खेळाडू निवडलेला किंवा जोडलेला नाही.</div>`;
+
+      // Manage lists (Admin)
+      document.getElementById("manageTeamsList").innerHTML = state.teams.map((t, i) => `<div class="list-row"><span>${t.name}</span><button class="btn btn-danger btn-sm" onclick="deleteTeam(${i})">हटवा</button></div>`).join("");
+      document.getElementById("managePlayersList").innerHTML = state.players.map((p, i) => `<div class="list-row"><span>${p.name} (${p.team})</span><button class="btn btn-danger btn-sm" onclick="deletePlayer(${i})">हटवा</button></div>`).join("");
+      document.getElementById("manageMatchesList").innerHTML = state.matches.map((m, i) => `<div class="list-row"><span>${m.a} vs ${m.b}</span><button class="btn btn-danger btn-sm" onclick="deleteMatch(${i})">हटवा</button></div>`).join("");
+    }
+
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredPrompt = e; document.getElementById("installChip").style.display = "inline-block"; });
+    async function triggerInstall() { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; document.getElementById("installChip").style.display = "none"; }
+
+    renderAll();
+  </script>
+</body>
+</html>
