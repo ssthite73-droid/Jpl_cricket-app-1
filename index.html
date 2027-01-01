@@ -266,7 +266,7 @@
     <!-- Scorer -->
     <div id="scorer" class="screen">
       <div class="viewer-only lock-banner">
-        🔒 सध्या <strong>दर्शक मोड (Read-Only)</strong> सुरू आहे. स्कोअर अपडेट करण्यासाठी वरच्या 🔒 बटनावर क्लिक करून ॲडमिन PIN टाका.
+        🔒 सध्या <strong>दर्शक मोड (Read-Only)</strong> सुरू आहे. स्कोअर अपडेट करण्यासाठी वरच्या 🔒 बटनावर क्लिक करून Admin OTP Login करा.
       </div>
       <div class="card admin-only">
         <div class="grid-2">
@@ -405,6 +405,23 @@
     </nav>
   </div>
 
+
+  <div class="modal-bg" id="otpModal">
+    <div class="modal-card">
+      <h3 style="margin:0 0 6px;color:var(--gold);">📱 JPL Admin OTP Login</h3>
+      <p style="font-size:.8rem;color:var(--muted);">नोंदणीकृत Admin मोबाईलवर OTP पाठवा.</p>
+      <label>मोबाईल नंबर</label>
+      <input id="otpPhone" type="tel" value="+919595665527" placeholder="+91XXXXXXXXXX" />
+      <div id="recaptcha-container"></div>
+      <button class="btn" id="sendOtpBtn" onclick="sendJplOtp()">OTP पाठवा</button>
+      <label>OTP</label>
+      <input id="otpCode" inputmode="numeric" autocomplete="one-time-code" placeholder="6 अंकी OTP" />
+      <button class="btn" onclick="confirmJplOtp()">OTP तपासा आणि Login करा</button>
+      <button class="btn btn-sec" onclick="closeOtpModal()">बंद करा</button>
+      <p id="otpStatus" style="font-size:.75rem;color:var(--muted);"></p>
+    </div>
+  </div>
+
   <div class="modal-bg" id="pinModal">
     <div class="modal-card">
       <h3 style="margin:0 0 6px; color:var(--gold);">🔒 ॲडमिन अनलॉक</h3>
@@ -441,10 +458,14 @@
       btn.textContent = isAdmin ? "🔓" : "🔒";
     }
     function onLockBtnClick() { if (isAdmin) logoutAdmin(); else openPinModal(); }
-    function openPinModal() { document.getElementById("pinInput").value = ""; document.getElementById("pinModal").classList.add("open"); setTimeout(() => document.getElementById("pinInput").focus(), 100); }
+    function openPinModal() { if (window.openJplOtpModal) { window.openJplOtpModal(); return; } alert("Firebase Login लोड होत आहे. कृपया पुन्हा प्रयत्न करा."); }
     function closePinModal() { document.getElementById("pinModal").classList.remove("open"); }
-    function verifyPin() { if (document.getElementById("pinInput").value.trim() === getPin()) { isAdmin = true; closePinModal(); applyAdminUI(); } else alert("चुकीचा PIN!"); }
-    function logoutAdmin() { isAdmin = false; applyAdminUI(); }
+    function verifyPin() { alert("सुरक्षेसाठी PIN Login बंद आहे. मोबाईल OTP वापरा."); }
+    function logoutAdmin() {
+      isAdmin = false;
+      applyAdminUI();
+      if (window.jplFirebaseLogout) window.jplFirebaseLogout();
+    }
     function changeAdminPin() {
       if (!requireAdmin()) return;
       const np = document.getElementById("newAdminPin").value.trim();
@@ -452,7 +473,11 @@
       localStorage.setItem(PIN_KEY, np); document.getElementById("newAdminPin").value = ""; alert("PIN बदलला!");
     }
 
-    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); renderAll(); }
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+      if (window.jplCloudSave) window.jplCloudSave(state);
+    }
     function goScreen(id) {
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
       document.getElementById(id).classList.add("active");
@@ -614,11 +639,133 @@
       document.getElementById("manageMatchesList").innerHTML = state.matches.map((m, i) => `<div class="list-row"><span>${m.a} vs ${m.b}</span><button class="btn btn-danger btn-sm" onclick="deleteMatch(${i})">हटवा</button></div>`).join("");
     }
 
+
+    window.jplApplyCloudState = function(remoteState) {
+      if (!remoteState || typeof remoteState !== "object") return;
+      state = { ...structuredClone(emptyState), ...remoteState };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    };
+    window.jplGetLocalState = function() { return state; };
+    window.jplSetRole = function(role) {
+      isAdmin = role === "admin";
+      applyAdminUI();
+      const msg = role === "admin" ? "Admin Login यशस्वी!" : "दर्शक मोड सुरू आहे.";
+      const badge = document.getElementById("modeBadge");
+      if (badge) badge.textContent = role === "admin" ? "ॲडमिन" : "दर्शक";
+      if (role !== "admin") logoutAdmin();
+    };
+
     if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
     window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredPrompt = e; document.getElementById("installChip").style.display = "inline-block"; });
     async function triggerInstall() { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; document.getElementById("installChip").style.display = "none"; }
 
     renderAll();
   </script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAvCjeMumaRGDCBFX_Ep4APrInP62o3o8E",
+  authDomain: "jpl-jambhali-premier-league.firebaseapp.com",
+  projectId: "jpl-jambhali-premier-league",
+  storageBucket: "jpl-jambhali-premier-league.firebasestorage.app",
+  messagingSenderId: "841879195544",
+  appId: "1:841879195544:web:6ca15514879215c58425ed"
+};
+const ADMIN_PHONE = "+919595665527";
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+let confirmation = null, verifier = null, unsubscribe = null, writeTimer = null, currentRole = "viewer";
+
+window.jplFirebaseLogout = () => signOut(auth).catch(() => {});
+window.openJplOtpModal = () => {
+  document.getElementById("otpModal").classList.add("open");
+  document.getElementById("otpStatus").textContent = "";
+};
+window.closeOtpModal = () => document.getElementById("otpModal").classList.remove("open");
+window.openPinModal = window.openJplOtpModal;
+
+window.sendJplOtp = async () => {
+  const phone = document.getElementById("otpPhone").value.trim();
+  const status = document.getElementById("otpStatus");
+  if (phone !== ADMIN_PHONE) { status.textContent = "हा नंबर मुख्य Admin नंबर नाही."; return; }
+  try {
+    status.textContent = "reCAPTCHA तपासत आहे...";
+    if (!verifier) verifier = new RecaptchaVerifier(auth, "recaptcha-container", { size: "normal" });
+    confirmation = await signInWithPhoneNumber(auth, phone, verifier);
+    status.textContent = "OTP पाठवला आहे. SMS मधील OTP टाका.";
+  } catch (e) {
+    status.textContent = "OTP Error: " + (e.code || e.message);
+    if (verifier) { try { await verifier.clear(); } catch {} verifier = null; }
+  }
+};
+window.confirmJplOtp = async () => {
+  const code = document.getElementById("otpCode").value.trim();
+  const status = document.getElementById("otpStatus");
+  if (!confirmation || !code) { status.textContent = "आधी OTP पाठवा आणि OTP टाका."; return; }
+  try {
+    await confirmation.confirm(code);
+    status.textContent = "Admin Login यशस्वी!";
+    window.closeOtpModal();
+  } catch (e) { status.textContent = "OTP चुकीचा किंवा कालबाह्य: " + (e.code || e.message); }
+};
+
+window.jplCloudSave = (data) => {
+  if (!auth.currentUser || currentRole !== "admin") return;
+  clearTimeout(writeTimer);
+  writeTimer = setTimeout(async () => {
+    try {
+      await setDoc(doc(db, "jpl", "sharedData"), { ...data, updatedAt: serverTimestamp() });
+      document.getElementById("headerSub").textContent = "Cloud Sync • जोडलेले";
+    } catch (e) {
+      document.getElementById("headerSub").textContent = "Cloud Sync Error • " + (e.code || "त्रुटी");
+    }
+  }, 500);
+};
+
+onAuthStateChanged(auth, async (user) => {
+  if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+  if (!user) {
+    currentRole = "viewer";
+    window.jplSetRole("viewer");
+    return;
+  }
+  if (user.phoneNumber !== ADMIN_PHONE) {
+    currentRole = "viewer";
+    window.jplSetRole("viewer");
+    await signOut(auth);
+    alert("हा नंबर Admin म्हणून अधिकृत नाही.");
+    return;
+  }
+  currentRole = "admin";
+  window.jplSetRole("admin");
+  const ref = doc(db, "jpl", "sharedData");
+  try {
+    const snap = await getDoc(ref);
+    if (!snap.exists()) {
+      const local = window.jplGetLocalState();
+      await setDoc(ref, { ...local, updatedAt: serverTimestamp() });
+    }
+    unsubscribe = onSnapshot(ref, (remote) => {
+      if (remote.exists()) {
+        const data = remote.data();
+        delete data.updatedAt;
+        window.jplApplyCloudState(data);
+        document.getElementById("headerSub").textContent = "Cloud Sync • जोडलेले";
+      }
+    }, (err) => {
+      document.getElementById("headerSub").textContent = "Cloud Error • " + err.code;
+    });
+  } catch (e) {
+    document.getElementById("headerSub").textContent = "Cloud Error • " + (e.code || e.message);
+  }
+});
+</script>
+
 </body>
 </html>
