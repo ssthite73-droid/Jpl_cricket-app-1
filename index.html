@@ -145,7 +145,9 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 <div id="bowlingName" class="small"></div>
 </div>
 <div id="livePlayers"></div>
+
 <div data-admin id="scoringControls">
+<div id="ballControls">
 <h3>धावा नोंदवा</h3>
 <div class="grid">
 <button onclick="addRuns(0)">0</button><button onclick="addRuns(1)">1</button><button onclick="addRuns(2)">2</button>
@@ -160,6 +162,8 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 <button class="danger" onclick="addWicket()">Wicket</button>
 <button class="secondary" onclick="undo()">↩ Undo</button>
 </div>
+</div>
+
 <div class="panel">
 <h3>Innings नियंत्रण</h3>
 <button class="good" onclick="endInnings()">Innings संपवा / पुढे जा</button>
@@ -207,9 +211,6 @@ function normalizePlayer(p){
 db.teams.forEach(t=>{
  if(!Array.isArray(t.players))t.players=[];
  t.players=t.players.map(normalizePlayer);
-});
-db.matches.forEach(m=>{
- if(m&&m.playerStats)m.playerStats=m.playerStats;
 });
 function persist(){
  try{db.undoHistory=history;localStorage.setItem(DB_KEY,JSON.stringify(db))}
@@ -434,16 +435,31 @@ function resumeBowler(){
  if(chooseNextBowler(m)){m.status='live';persist()}
 }
 function endInnings(){
- if(!requireAdmin())return;let m=db.current;if(!m)return alert('सामना सुरू नाही.');
+ if(!requireAdmin())return;
+ let m=db.current;
+ if(!m)return alert('सामना सुरू नाही.');
  if(m.innings===1){
   if(!confirm('पहिली इनिंग संपवून दुसरी इनिंग सुरू करायची?'))return;
   snapshot();
   m.first={score:m.score,wickets:m.wickets,balls:m.balls,batting:m.batting,bowling:m.bowling,playerStats:m.playerStats,bowlerStats:m.bowlerStats};
-  m.target=m.score+1;[m.batting,m.bowling]=[m.bowling,m.batting];
-  m.innings=2;m.score=0;m.wickets=0;m.balls=0;m.status='live';m.lastDelivery='normal';m.playerStats={};m.bowlerStats={};
-  if(!setupBatting(m)){m.status='innings-end';persist();return}
-  persist();alert('दुसरी इनिंग सुरू. Target: '+m.target);
- }else finishMatch();
+  m.target=m.score+1;
+  [m.batting,m.bowling]=[m.bowling,m.batting];
+  m.innings=2;
+  m.score=0;m.wickets=0;m.balls=0;
+  m.status='live';m.lastDelivery='normal';
+  m.playerStats={};m.bowlerStats={};
+  m.striker=null;m.nonStriker=null;m.bowler=null;
+  if(!setupBatting(m)){
+   m.status='innings-end';
+   persist();
+   alert('दुसरी इनिंगसाठी खेळाडू निवड पूर्ण झाली नाही. पुन्हा प्रयत्न करण्यासाठी Innings नियंत्रण वापरा.');
+   return;
+  }
+  persist();
+  alert('दुसरी इनिंग सुरू झाली. Target: '+m.target);
+ }else{
+  finishMatch();
+ }
 }
 function applyCareerStats(m){
  [m.first,m.second].forEach(inn=>{
@@ -458,7 +474,9 @@ function applyCareerStats(m){
  });
 }
 function finishMatch(){
- if(!requireAdmin())return;let m=db.current;if(!m)return alert('सामना सुरू नाही.');
+ if(!requireAdmin())return;
+ let m=db.current;
+ if(!m)return alert('सामना सुरू नाही.');
  if(m.innings!==2||!m.first)return alert('आधी पहिली इनिंग संपवून दुसरी इनिंग सुरू करा.');
  if(m.status==='live'||m.status==='bowler-pending')return alert('दुसरी इनिंग संपवा किंवा Target पूर्ण करा.');
  if(!confirm('सामन्याचा निकाल निश्चित करायचा?'))return;
@@ -466,10 +484,13 @@ function finishMatch(){
  if(s.score>f.score){winner=s.batting;result=teamName(winner)+' '+(10-s.wickets)+' विकेटने जिंकला.'}
  else if(s.score<f.score){winner=f.batting;result=teamName(winner)+' '+(f.score-s.score)+' धावांनी जिंकला.'}
  let mom=null;
- let allIds=[...Object.keys(f.playerStats||{}),...Object.keys(s.playerStats||{})];
  let candidates=[];
  [f,s].forEach(inn=>Object.entries(inn.playerStats||{}).forEach(([id,x])=>candidates.push({id,team:inn.batting,name:(getPlayer(inn.batting,id)||{}).name||id,runs:x.runs||0,wickets:0})));
- [f,s].forEach(inn=>Object.entries(inn.bowlerStats||{}).forEach(([id,x])=>{let c=candidates.find(z=>String(z.id)===String(id));if(c)c.wickets+=x.wickets||0;else candidates.push({id,team:inn.bowling,name:(getPlayer(inn.bowling,id)||{}).name||id,runs:0,wickets:x.wickets||0})}));
+ [f,s].forEach(inn=>Object.entries(inn.bowlerStats||{}).forEach(([id,x])=>{
+  let c=candidates.find(z=>String(z.id)===String(id)&&String(z.team)===String(inn.bowling));
+  if(c)c.wickets+=x.wickets||0;
+  else candidates.push({id,team:inn.bowling,name:(getPlayer(inn.bowling,id)||{}).name||id,runs:0,wickets:x.wickets||0});
+ }));
  let unique=[...new Map(candidates.map(c=>[String(c.team)+'_'+String(c.id),c])).values()];
  if(unique.length){
   let pick=prompt('Man of the Match निवडा:\n'+unique.map((p,i)=>(i+1)+'. '+p.name+' ('+p.runs+' runs, '+p.wickets+' wkts)').join('\n')+'\nक्रमांक टाका:','1');
@@ -517,8 +538,11 @@ function renderLive(){
  if(!m){
   ['battingName','bowlingName','target','runRate','liveMsg','livePlayers'].forEach(id=>document.getElementById(id).textContent='');
   document.getElementById('inningsTitle').textContent='सामना सुरू नाही';
-  document.getElementById('score').textContent='0/0';document.getElementById('overs').textContent='Overs: 0.0';
-  document.getElementById('scoringControls').classList.toggle('hidden',!isAdmin);return;
+  document.getElementById('score').textContent='0/0';
+  document.getElementById('overs').textContent='Overs: 0.0';
+  document.getElementById('scoringControls').classList.toggle('hidden',!isAdmin);
+  document.getElementById('ballControls').classList.remove('hidden');
+  return;
  }
  document.getElementById('inningsTitle').textContent='Innings '+m.innings+' • '+m.overs+' Overs';
  document.getElementById('battingName').textContent=teamName(m.batting)+' Batting';
@@ -533,11 +557,20 @@ function renderLive(){
  '<div class="live-player active">🏏 Striker: <b>'+escapeHTML(striker?.name||'निवड नाही')+'</b> — '+(ss.runs||0)+' ('+(ss.balls||0)+')</div>'+
  '<div class="live-player">Non-Striker: <b>'+escapeHTML(non?.name||'निवड नाही')+'</b> — '+(ns.runs||0)+' ('+(ns.balls||0)+')</div>'+
  '<div class="live-player">🎯 Bowler: <b>'+escapeHTML(bowler?.name||'निवड नाही')+'</b></div>';
- let msg=m.status==='innings-end'?(m.innings===1?'पहिली इनिंग संपली. दुसरी इनिंग सुरू करा.':'दुसरी इनिंग संपली. Match Result करा.'):m.status==='bowler-pending'?'पुढील Over साठी Bowler निवडा.':'सामना सुरू आहे.';
+ let msg=m.status==='innings-end'?(m.innings===1?'पहिली इनिंग संपली. खालील बटण दाबून दुसरी इनिंग सुरू करा.':'दुसरी इनिंग संपली. Match Result करा.'):m.status==='bowler-pending'?'पुढील Over साठी Bowler निवडा.':'सामना सुरू आहे.';
  document.getElementById('liveMsg').textContent=msg;
- document.getElementById('scoringControls').classList.toggle('hidden',!isAdmin||m.status==='innings-end');
+
+ // मुख्य दुरुस्ती: Admin Controls दिसत राहतील.
+ // फक्त पहिली/दुसरी इनिंग संपल्यावर चेंडू नोंदवण्याची बटणे लपतील.
+ document.getElementById('scoringControls').classList.toggle('hidden',!isAdmin);
+ document.getElementById('ballControls').classList.toggle('hidden',m.status==='innings-end');
+
  if(isAdmin&&m.status==='bowler-pending'){
-  let b=document.createElement('button');b.className='good';b.textContent='पुढील Bowler निवडा';b.onclick=resumeBowler;document.getElementById('liveMsg').appendChild(b);
+  let b=document.createElement('button');
+  b.className='good';
+  b.textContent='पुढील Bowler निवडा';
+  b.onclick=resumeBowler;
+  document.getElementById('liveMsg').appendChild(b);
  }
 }
 function renderPoints(){
@@ -582,7 +615,9 @@ function renderSeries(){
 }
 render();
 if(isAdmin||publicMode){
- document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');showTab(isAdmin?'home':'live');
+ document.getElementById('login').classList.add('hidden');
+ document.getElementById('app').classList.remove('hidden');
+ showTab(isAdmin?'home':'live');
 }
 </script>
 </body>
