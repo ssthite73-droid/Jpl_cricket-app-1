@@ -1,384 +1,571 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="mr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#100b20">
 <title>JPL – जांभळी प्रीमियर लीग</title>
-<link rel="manifest" href="manifest.json">
 <style>
-:root{--bg:#0d0918;--panel:#19132b;--panel2:#241b3b;--purple:#8b5cf6;--text:#f8f5ff;--muted:#b8accd;--line:#392d52;--green:#22c55e;--red:#ef4444}
 *{box-sizing:border-box}
-body{margin:0;background:linear-gradient(160deg,#100b20,#080610);color:var(--text);font-family:system-ui,sans-serif}
-header{padding:18px 16px 12px;background:#120d22;position:sticky;top:0;z-index:3;border-bottom:1px solid var(--line)}
+body{margin:0;background:#0b0714;color:#fff;font-family:Arial,sans-serif}
+header{background:#171126;padding:16px;text-align:center;border-bottom:2px solid #8b5cf6}
 h1{font-size:21px;margin:0}
-header small{color:var(--muted)}
-main{max-width:760px;margin:auto;padding:14px}
-nav{display:flex;gap:7px;overflow:auto;padding:10px 0}
-nav button{white-space:nowrap}
-button,input,select{font:inherit;border-radius:11px;border:1px solid var(--line);padding:11px;background:var(--panel2);color:var(--text)}
-button{cursor:pointer;font-weight:650}
-button.primary{background:var(--purple);border-color:var(--purple);color:white}
-button.danger{background:#4a1827;border-color:#7f1d1d}
-button:disabled{opacity:.45}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.row>*{flex:1;min-width:110px}
-input,select{width:100%;margin:5px 0 10px}
-label{display:block;color:var(--muted);font-size:13px}
-h2{font-size:18px;margin:0 0 12px}
-.muted{color:var(--muted);font-size:13px}
-.tabs{display:flex;gap:7px;flex-wrap:wrap}
-.tabs button{flex:1}
-.item{padding:10px 0;border-bottom:1px solid var(--line)}
-.score{font-size:34px;font-weight:800;letter-spacing:1px}
-.ballgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.ballgrid button{padding:16px 5px;font-size:18px}
+h2{color:#c4a5ff}
+main{padding:12px;max-width:850px;margin:auto}
+.panel{background:#171126;border:1px solid #392951;border-radius:12px;padding:14px;margin:12px 0}
+button{background:#8b5cf6;color:white;border:0;border-radius:8px;padding:11px 14px;margin:4px;font-weight:bold;cursor:pointer}
+input,select{width:100%;padding:12px;margin:6px 0 12px;border-radius:8px;border:1px solid #49345f;background:#0e0a18;color:white}
 .hidden{display:none!important}
-.center{text-align:center}
-.tag{display:inline-block;background:#33264f;padding:4px 8px;border-radius:20px;font-size:12px;color:#ddd}
-footer{text-align:center;color:#897d9e;font-size:12px;padding:20px}
-.target{color:#fbbf24;font-weight:700;font-size:17px;margin:8px 0}
-.result{color:#22c55e;font-weight:700}
+.tabs{display:flex;overflow-x:auto;gap:5px;padding:10px 0}
+.tabs button{white-space:nowrap}
+.score{font-size:38px;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid button{font-size:20px;padding:15px}
+.secondary{background:#352347}
+.danger{background:#b91c1c}
+.good{background:#15803d}
+.small{font-size:12px;color:#c4b5d5}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:9px 5px;border-bottom:1px solid #49345f;text-align:center}
+.left{text-align:left}
 </style>
 </head>
 <body>
 <header>
 <h1>🏏 JPL – जांभळी प्रीमियर लीग</h1>
-<small>Live Cricket Scoring • Marathi / English</small>
+<div class="small">Tennis Ball Cricket</div>
 </header>
 
 <main>
-<section id="login" class="panel center">
-<h2>🔐 Admin Login</h2>
-<p class="muted">ॲप नियंत्रित करण्यासाठी Admin PIN टाका.</p>
-<input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="Admin PIN">
-<button class="primary" style="width:100%" onclick="login()">Login</button>
-<p class="muted">Public View साठी खालील बटण वापरा.</p>
-<button onclick="publicView()">Public View</button>
-<p id="loginMsg" class="muted"></p>
+<section id="login" class="panel">
+<h2>Admin Login</h2>
+<label>Admin PIN</label>
+<input id="pin" type="password" inputmode="numeric" placeholder="PIN टाका">
+<button onclick="login()">Login</button>
+<button class="secondary" onclick="publicView()">Public View</button>
+<p id="loginMsg"></p>
 </section>
 
 <section id="app" class="hidden">
-<div class="row">
-<span class="tag" id="roleTag">Public View</span>
-<button id="logoutBtn" onclick="logout()">Logout</button>
+<div class="tabs">
+<button onclick="showTab('home')">Home</button>
+<button onclick="showTab('teams')">Teams</button>
+<button onclick="showTab('setup')">Match Setup</button>
+<button onclick="showTab('live')">Live Score</button>
+<button onclick="showTab('points')">Points Table</button>
+<button onclick="showTab('results')">Results</button>
 </div>
-
-<nav class="tabs">
-<button onclick="show('home')">Home</button>
-<button onclick="show('teams')">Teams</button>
-<button onclick="show('players')">Players</button>
-<button onclick="show('match')">Match</button>
-<button onclick="show('score')">Live Score</button>
-<button onclick="show('innings1')">1st Innings</button>
-<button onclick="show('innings2')">2nd Innings</button>
-<button onclick="show('result')">Match Result</button>
-<button onclick="show('points')">Points Table</button>
-</nav>
 
 <section id="home" class="panel">
-<h2>JPL Dashboard</h2>
-<p id="summary" class="muted">स्पर्धेत आपले स्वागत आहे!</p>
-<div class="row">
-<div class="panel"><div class="muted">Teams</div><div class="score" id="teamCount">0</div></div>
-<div class="panel"><div class="muted">Players</div><div class="score" id="playerCount">0</div></div>
+<h2>🏏 JPL Dashboard</h2>
+<p>जांभळी प्रीमियर लीगमध्ये स्वागत आहे.</p>
+<div class="grid">
+<div class="panel">एकूण संघ<div id="teamCount" class="score">0</div></div>
+<div class="panel">पूर्ण सामने<div id="matchCount" class="score">0</div></div>
 </div>
+<div id="homeStatus"></div>
 </section>
 
 <section id="teams" class="panel hidden">
-<h2>संघ व्यवस्थापन</h2>
+<h2>👥 संघ व्यवस्थापन</h2>
 <label>संघाचे नाव</label>
-<div class="row">
-<input id="teamName" placeholder="उदा. Hanuman Titan">
-<button class="primary" onclick="addTeam()">संघ जोडा</button>
-</div>
+<input id="teamName" placeholder="संघाचे नाव">
+<button onclick="addTeam()">+ संघ जोडा</button>
 <div id="teamList"></div>
-</section>
-
-<section id="players" class="panel hidden">
-<h2>खेळाडू व्यवस्थापन</h2>
+<hr>
+<h3>खेळाडू जोडा</h3>
 <label>संघ निवडा</label>
 <select id="playerTeam"></select>
 <label>खेळाडूचे नाव</label>
-<div class="row">
 <input id="playerName" placeholder="खेळाडूचे नाव">
-<button class="primary" onclick="addPlayer()">खेळाडू जोडा</button>
-</div>
+<button onclick="addPlayer()">+ खेळाडू जोडा</button>
 <div id="playerList"></div>
 </section>
 
-<section id="match" class="panel hidden">
-<h2>मॅच सेटअप</h2>
-<label>Team A – पहिली फलंदाजी</label>
+<section id="setup" class="panel hidden">
+<h2>⚙️ Match Setup</h2>
+<label>पहिला संघ</label>
 <select id="teamA"></select>
-<label>Team B – दुसरी फलंदाजी</label>
+<label>दुसरा संघ</label>
 <select id="teamB"></select>
-<label>Overs</label>
-<input id="overs" type="number" min="1" max="50" value="6">
-<button class="primary" style="width:100%" onclick="startMatch()">मॅच सुरू करा</button>
-<div id="matchInfo" class="muted"></div>
+<label>एकूण Overs</label>
+<input id="totalOvers" type="number" min="1" value="6">
+<label>Toss जिंकलेला संघ</label>
+<select id="tossWinner"></select>
+<label>Toss निर्णय</label>
+<select id="tossDecision">
+<option value="bat">पहिले Batting</option>
+<option value="bowl">पहिले Bowling</option>
+</select>
+<button onclick="startMatch()">🏏 सामना सुरू करा</button>
+<p id="setupMsg"></p>
 </section>
 
-<section id="score" class="panel hidden">
-<h2>Live Score</h2>
-<div id="scoreInfo" class="muted">मॅच सुरू करा.</div>
-<div id="inningsInfo" class="tag">पहिला डाव</div>
-<div class="score" id="runs">0/0</div>
-<p id="overInfo" class="muted">0.0 Overs</p>
-<div id="targetInfo" class="target"></div>
-<div class="ballgrid">
+<section id="live" class="panel hidden">
+<h2>🔴 Live Score</h2>
+<div id="inningsTitle">सामना सुरू नाही</div>
+<div class="panel">
+<div id="battingName">Batting Team</div>
+<div class="score" id="score">0/0</div>
+<div id="overs">Overs: 0.0</div>
+<div id="target"></div>
+<div id="runRate"></div>
+</div>
+<h3>धावा नोंदवा</h3>
+<div class="grid">
 <button onclick="addRuns(0)">0</button>
 <button onclick="addRuns(1)">1</button>
 <button onclick="addRuns(2)">2</button>
 <button onclick="addRuns(3)">3</button>
 <button onclick="addRuns(4)">4</button>
 <button onclick="addRuns(6)">6</button>
-<button onclick="addRuns('W')">Wicket</button>
-<button onclick="addRuns('WD')">Wide</button>
-<button onclick="addRuns('NB')">No Ball</button>
 </div>
-<div class="row" style="margin-top:10px">
-<button onclick="undo()">Undo</button>
-<button class="primary" id="finishBtn" onclick="finishInnings()">पहिला डाव समाप्त</button>
+<h3>Extras / Wicket</h3>
+<button class="secondary" onclick="addWide()">Wide</button>
+<button class="secondary" onclick="addNoBall()">No Ball</button>
+<button class="danger" onclick="addWicket()">Wicket</button>
+<button class="secondary" onclick="undo()">↩ Undo</button>
+<div class="panel">
+<h3>Innings नियंत्रण</h3>
+<button class="good" onclick="endInnings()">Innings संपवा / पुढे जा</button>
+<button class="danger" onclick="finishMatch()">Match Result</button>
 </div>
-<div id="commentary" class="muted"></div>
-</section>
-
-<section id="innings1" class="panel hidden">
-<h2>पहिली इनिंग / 1st Innings</h2>
-<div id="firstInningsView" class="muted">पहिली इनिंग अजून सुरू नाही.</div>
-</section>
-
-<section id="innings2" class="panel hidden">
-<h2>दुसरी इनिंग / 2nd Innings</h2>
-<div id="secondInningsView" class="muted">पहिली इनिंग पूर्ण झाल्यावर दुसरी इनिंग सुरू करा.</div>
-</section>
-
-<section id="result" class="panel hidden">
-<h2>मॅच निकाल / Match Result</h2>
-<div id="matchResultView" class="muted">मॅच पूर्ण झाल्यावर निकाल येथे दिसेल.</div>
+<div id="liveMsg"></div>
 </section>
 
 <section id="points" class="panel hidden">
-<h2>Points Table</h2>
-<div id="pointsList" class="muted">अजून मॅच निकाल उपलब्ध नाही.</div>
+<h2>🏆 Points Table</h2>
+<div id="pointsTable"></div>
+</section>
+
+<section id="results" class="panel hidden">
+<h2>📋 Match Results</h2>
+<div id="resultList"></div>
 </section>
 </section>
 </main>
 
-<footer>JPL – जांभळी प्रीमियर लीग · डेटा या मोबाईलच्या ब्राउझरमध्ये सेव्ह होतो.</footer>
-
 <script>
-const ADMIN_PIN='1234';
-const KEY='jpl_db';
-let db={teams:[],players:[],matches:[],activeMatch:null};
-let isAdmin=false;
-let publicOnly=false;
+"use strict";
 
-function el(id){return document.getElementById(id)}
+const ADMIN_PIN="1234";
+const DB_KEY="jpl_db";
 
-function load(){
- try{
-  const d=JSON.parse(localStorage.getItem(KEY)||'null');
-  if(d&&typeof d==='object')db={...db,...d};
-  if(!Array.isArray(db.teams))db.teams=[];
-  if(!Array.isArray(db.players))db.players=[];
-  if(!Array.isArray(db.matches))db.matches=[];
- }catch(e){}
+let db;
+try{
+  db=JSON.parse(localStorage.getItem(DB_KEY)||"null");
+}catch(e){db=null;}
+
+if(!db || !Array.isArray(db.teams) || !Array.isArray(db.matches)){
+  db={teams:[],matches:[],current:null};
 }
+if(!("current" in db)) db.current=null;
+
+let isAdmin=false;
+let history=[];
 
 function save(){
- localStorage.setItem(KEY,JSON.stringify(db));
- render();
+  localStorage.setItem(DB_KEY,JSON.stringify(db));
+  render();
+}
+
+function requireAdmin(){
+  if(!isAdmin){alert("Admin Login आवश्यक आहे.");return false;}
+  return true;
 }
 
 function login(){
- if(el('pin').value===ADMIN_PIN){
-  isAdmin=true;publicOnly=false;openApp();
- }else{
-  el('loginMsg').textContent='PIN चुकीचा आहे.';
- }
+  if(document.getElementById("pin").value===ADMIN_PIN){
+    isAdmin=true;
+    document.getElementById("login").classList.add("hidden");
+    document.getElementById("app").classList.remove("hidden");
+    showTab("home");
+  }else{
+    document.getElementById("loginMsg").textContent="PIN चुकीचा आहे.";
+  }
 }
-function publicView(){isAdmin=false;publicOnly=true;openApp()}
-function logout(){
- isAdmin=false;publicOnly=false;
- el('app').classList.add('hidden');
- el('login').classList.remove('hidden');
+
+function publicView(){
+  isAdmin=false;
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  showTab("home");
 }
-function openApp(){
- el('login').classList.add('hidden');
- el('app').classList.remove('hidden');
- el('roleTag').textContent=isAdmin?'Admin':'Public View';
- el('logoutBtn').classList.toggle('hidden',!isAdmin);
- show('home');render();
+
+function showTab(id){
+  ["home","teams","setup","live","points","results"].forEach(x=>{
+    document.getElementById(x).classList.toggle("hidden",x!==id);
+  });
+  render();
 }
-function show(id){
- document.querySelectorAll('#app>section').forEach(x=>x.classList.add('hidden'));
- el(id).classList.remove('hidden');
+
+function teamName(id){
+  const t=db.teams.find(x=>x.id===Number(id));
+  return t?t.name:"Unknown Team";
 }
-function esc(s){
- return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function fillSelect(id,includeBlank=true){
+  const el=document.getElementById(id);
+  const old=el.value;
+  el.innerHTML=includeBlank?'<option value="">संघ निवडा</option>':"";
+  db.teams.forEach(t=>{
+    const op=document.createElement("option");
+    op.value=t.id;
+    op.textContent=t.name;
+    el.appendChild(op);
+  });
+  if([...el.options].some(o=>o.value===old))el.value=old;
 }
 
 function addTeam(){
- if(!isAdmin)return;
- let n=el('teamName').value.trim();
- if(!n)return alert('संघाचे नाव टाका');
- if(db.teams.some(t=>t.name.toLowerCase()===n.toLowerCase()))return alert('हा संघ आधीपासून आहे');
- db.teams.push({id:Date.now()+Math.random(),name:n});
- el('teamName').value='';save();
+  if(!requireAdmin())return;
+  const name=document.getElementById("teamName").value.trim();
+  if(!name)return alert("संघाचे नाव टाका.");
+  if(db.teams.some(t=>t.name.toLowerCase()===name.toLowerCase()))
+    return alert("हा संघ आधीपासून आहे.");
+  db.teams.push({id:Date.now(),name,players:[]});
+  document.getElementById("teamName").value="";
+  save();
 }
-function delTeam(id){
- if(!isAdmin)return;
- if(!confirm('हा संघ आणि त्याचे खेळाडू काढायचे?'))return;
- db.teams=db.teams.filter(t=>t.id!==id);
- db.players=db.players.filter(p=>p.teamId!==id);
- save();
-}
+
 function addPlayer(){
- if(!isAdmin)return;
- let id=Number(el('playerTeam').value);
- let n=el('playerName').value.trim();
- if(!id||!n)return alert('संघ आणि खेळाडूचे नाव निवडा');
- db.players.push({id:Date.now()+Math.random(),teamId:id,name:n});
- el('playerName').value='';save();
+  if(!requireAdmin())return;
+  const id=Number(document.getElementById("playerTeam").value);
+  const team=db.teams.find(t=>t.id===id);
+  const name=document.getElementById("playerName").value.trim();
+  if(!team||!name)return alert("संघ आणि खेळाडू निवडा.");
+  if(team.players.some(p=>p.toLowerCase()===name.toLowerCase()))
+    return alert("खेळाडू आधीपासून आहे.");
+  team.players.push(name);
+  document.getElementById("playerName").value="";
+  save();
 }
 
 function startMatch(){
- if(!isAdmin)return;
- if(db.activeMatch)return alert('आधीची मॅच पूर्ण करा.');
- let a=Number(el('teamA').value),b=Number(el('teamB').value);
- let o=Math.max(1,Math.min(50,Number(el('overs').value)||6));
- if(!a||!b||a===b)return alert('दोन वेगळे संघ निवडा');
- db.activeMatch={id:Date.now(),a,b,overs:o,innings:1,firstInnings:null,target:null,runs:0,wickets:0,balls:0,history:[],done:false};
- save();show('score');
+  if(!requireAdmin())return;
+  if(db.current)return alert("आधीचा सामना सुरू आहे. आधी तो पूर्ण करा.");
+  const a=Number(document.getElementById("teamA").value);
+  const b=Number(document.getElementById("teamB").value);
+  const overs=Number(document.getElementById("totalOvers").value);
+  const toss=Number(document.getElementById("tossWinner").value);
+  const decision=document.getElementById("tossDecision").value;
+
+  if(!a||!b||a===b||!Number.isInteger(overs)||overs<1||!toss)
+    return alert("सर्व माहिती योग्य भरा.");
+  if(toss!==a&&toss!==b)return alert("Toss संघ चुकीचा आहे.");
+
+  const batting=decision==="bat"?toss:(toss===a?b:a);
+  const bowling=batting===a?b:a;
+
+  db.current={
+    teams:[a,b],
+    overs,
+    innings:1,
+    batting,
+    bowling,
+    score:0,
+    wickets:0,
+    balls:0,
+    first:null,
+    second:null,
+    target:null,
+    status:"live",
+    tossWinner:toss,
+    tossDecision:decision
+  };
+  history=[];
+  save();
+  showTab("live");
 }
 
-function addRuns(v){
- if(!isAdmin||!db.activeMatch||db.activeMatch.done)return;
- let m=db.activeMatch;
- m.history.push({runs:m.runs,wickets:m.wickets,balls:m.balls,done:m.done});
- if(v==='W'){m.wickets++;m.balls++}
- else if(v==='WD'||v==='NB'){m.runs++}
- else{m.runs+=Number(v);m.balls++}
- if(m.innings===2&&m.runs>=m.target)m.done=true;
- if(m.wickets>=10||m.balls>=m.overs*6)m.done=true;
- save();
+function snapshot(){
+  history.push(JSON.stringify(db.current));
+  if(history.length>50)history.shift();
 }
+
+function legalBall(){
+  const m=db.current;
+  m.balls++;
+  if(m.balls>=m.overs*6){
+    m.status="innings-end";
+    alert("Overs पूर्ण झाले. Innings संपवा.");
+  }
+}
+
+function addRuns(runs){
+  if(!requireAdmin())return;
+  const m=db.current;
+  if(!m||m.status!=="live")return alert("सामना सुरू नाही.");
+  snapshot();
+  m.score+=runs;
+  legalBall();
+  checkTarget();
+  save();
+}
+
+function addWide(){
+  if(!requireAdmin())return;
+  const m=db.current;
+  if(!m||m.status!=="live")return alert("सामना सुरू नाही.");
+  const extra=prompt("एकूण Wide धावा किती? किमान 1","1");
+  if(extra===null)return;
+  const n=Number(extra);
+  if(!Number.isInteger(n)||n<1)return alert("किमान 1 धाव टाका.");
+  snapshot();
+  m.score+=n;
+  checkTarget();
+  save();
+}
+
+function addNoBall(){
+  if(!requireAdmin())return;
+  const m=db.current;
+  if(!m||m.status!=="live")return alert("सामना सुरू नाही.");
+  const bat=prompt("No Ball वर Bat ने किती धावा केल्या?","0");
+  if(bat===null)return;
+  const n=Number(bat);
+  if(!Number.isInteger(n)||n<0)return alert("योग्य धावा टाका.");
+  snapshot();
+  m.score+=1+n;
+  checkTarget();
+  save();
+}
+
+function addWicket(){
+  if(!requireAdmin())return;
+  const m=db.current;
+  if(!m||m.status!=="live")return alert("सामना सुरू नाही.");
+  snapshot();
+  m.wickets++;
+  legalBall();
+  if(m.wickets>=10)m.status="innings-end";
+  save();
+}
+
 function undo(){
- if(!isAdmin||!db.activeMatch)return;
- let m=db.activeMatch,h=m.history.pop();
- if(!h)return;
- m.runs=h.runs;m.wickets=h.wickets;m.balls=h.balls;m.done=h.done;
- save();
+  if(!requireAdmin())return;
+  if(!history.length)return alert("Undo साठी नोंद नाही.");
+  db.current=JSON.parse(history.pop());
+  save();
 }
 
-function finishInnings(){
- if(!isAdmin||!db.activeMatch)return;
- let m=db.activeMatch;
- if(m.innings===1){
-  if(!m.done&&!confirm('पहिला डाव संपवून दुसरा डाव सुरू करायचा?'))return;
-  m.firstInnings={runs:m.runs,wickets:m.wickets,balls:m.balls};
-  m.target=m.runs+1;
-  m.innings=2;m.runs=0;m.wickets=0;m.balls=0;m.history=[];m.done=false;
-  alert('दुसरी इनिंग सुरू! लक्ष्य: '+m.target+' धावा');
-  save();show('score');return;
- }
- if(!m.done&&!confirm('दुसरा डाव संपवून निकाल जाहीर करायचा?'))return;
+function checkTarget(){
+  const m=db.current;
+  if(m.innings===2&&m.score>=m.target){
+    m.status="innings-end";
+    alert("Target पूर्ण झाला. Match Result करा.");
+  }
+}
 
- let first=m.firstInnings;
- let second={runs:m.runs,wickets:m.wickets,balls:m.balls};
- let winner='',result='';
- if(second.runs>=m.target){
-  winner=m.b;
-  result='दुसरा संघ '+(10-second.wickets)+' विकेटने जिंकला.';
- }else if(second.runs===first.runs){
-  result='मॅच बरोबरीत सुटली.';
- }else{
-  winner=m.a;
-  result='पहिला संघ '+(first.runs-second.runs)+' धावांनी जिंकला.';
- }
- db.matches.push({id:m.id,a:m.a,b:m.b,overs:m.overs,firstInnings:first,secondInnings:second,winner,result});
- db.activeMatch=null;
- save();alert(result);show('result');
+function endInnings(){
+  if(!requireAdmin())return;
+  const m=db.current;
+  if(!m)return alert("सामना सुरू नाही.");
+  if(m.innings===1){
+    if(!confirm("पहिली इनिंग संपवून दुसरी इनिंग सुरू करायची?"))return;
+    snapshot();
+    m.first={
+      score:m.score,
+      wickets:m.wickets,
+      balls:m.balls,
+      batting:m.batting,
+      bowling:m.bowling
+    };
+    m.target=m.score+1;
+    const old=m.batting;
+    m.batting=m.bowling;
+    m.bowling=old;
+    m.innings=2;
+    m.score=0;
+    m.wickets=0;
+    m.balls=0;
+    m.status="live";
+    history=[];
+    save();
+    alert("दुसरी इनिंग सुरू झाली. Target: "+m.target);
+  }else{
+    finishMatch();
+  }
+}
+
+function finishMatch(){
+  if(!requireAdmin())return;
+  const m=db.current;
+  if(!m)return alert("सामना सुरू नाही.");
+  if(m.innings===1)return alert("आधी पहिली इनिंग संपवून दुसरी इनिंग सुरू करा.");
+  if(!m.first)return alert("पहिल्या इनिंगची माहिती उपलब्ध नाही.");
+
+  if(!confirm("सामन्याचा निकाल निश्चित करायचा?"))return;
+
+  m.second={
+    score:m.score,
+    wickets:m.wickets,
+    balls:m.balls,
+    batting:m.batting,
+    bowling:m.bowling
+  };
+
+  const first=m.first;
+  const second=m.second;
+  let winner=null;
+  let result="सामना बरोबरीत";
+
+  if(second.score>first.score){
+    winner=second.batting;
+    result=teamName(winner)+" "+(10-second.wickets)+" विकेटने जिंकला.";
+  }else if(second.score<first.score){
+    winner=first.batting;
+    result=teamName(winner)+" "+(first.score-second.score)+" धावांनी जिंकला.";
+  }
+
+  const completed={
+    id:Date.now(),
+    teams:[...m.teams],
+    overs:m.overs,
+    first:{...first},
+    second:{...second},
+    winner,
+    result,
+    date:new Date().toLocaleDateString("en-IN")
+  };
+
+  db.matches.push(completed);
+  db.current=null;
+  history=[];
+  save();
+  showTab("results");
+  alert(result);
+}
+
+function oversText(balls){
+  return Math.floor(balls/6)+"."+(balls%6);
 }
 
 function render(){
- const t=db.teams||[],p=db.players||[];
- el('teamCount').textContent=t.length;
- el('playerCount').textContent=p.length;
- el('summary').textContent=t.length?`${t.length} संघ स्पर्धेत सहभागी आहेत.`:'संघ जोडण्यासाठी Admin Login करा.';
- el('teamList').innerHTML=t.map(x=>`<div class="item row"><span>${esc(x.name)}</span>${isAdmin?`<button class="danger" onclick="delTeam(${x.id})">काढा</button>`:''}</div>`).join('')||'<p class="muted">संघ अजून जोडलेले नाहीत.</p>';
- let opts=t.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
- el('playerTeam').innerHTML=opts;el('teamA').innerHTML=opts;el('teamB').innerHTML=opts;
- el('playerList').innerHTML=p.map(x=>`<div class="item">${esc(x.name)} <span class="muted">— ${esc((t.find(z=>z.id===x.teamId)||{}).name||'')}</span></div>`).join('')||'<p class="muted">खेळाडू नाहीत.</p>';
+  document.getElementById("teamCount").textContent=db.teams.length;
+  document.getElementById("matchCount").textContent=db.matches.length;
+  document.getElementById("homeStatus").textContent=
+    db.current?"सध्या सामना सुरू आहे.":"सध्या सामना सुरू नाही.";
 
- let m=db.activeMatch;
- el('matchInfo').textContent=m?`मॅच सुरू आहे: ${(t.find(z=>z.id===m.a)||{}).name||''} विरुद्ध ${(t.find(z=>z.id===m.b)||{}).name||''}`:'सध्या मॅच सुरू नाही.';
- if(m){
-  let battingTeam=m.innings===1?m.a:m.b;
-  let battingName=(t.find(z=>z.id===battingTeam)||{}).name||'';
-  el('runs').textContent=`${m.runs}/${m.wickets}`;
-  el('overInfo').textContent=`${Math.floor(m.balls/6)}.${m.balls%6} Overs / ${m.overs} Overs`;
-  el('scoreInfo').textContent=battingName+' batting';
-  el('inningsInfo').textContent=m.innings===1?'पहिली इनिंग':'दुसरी इनिंग';
-  el('targetInfo').textContent=m.innings===2?`🎯 लक्ष्य: ${m.target} धावा | आणखी ${Math.max(0,m.target-m.runs)} धावा हव्या`:'';
-  el('commentary').textContent=m.done?(m.innings===1?'पहिली इनिंग पूर्ण. दुसरी इनिंग सुरू करा.':'दुसरी इनिंग पूर्ण. निकाल जाहीर करा.'):'Ball-by-ball scoring';
-  el('finishBtn').textContent=m.innings===1?'पहिली इनिंग समाप्त / दुसरी इनिंग':(m.done?'निकाल जाहीर करा':'दुसरी इनिंग समाप्त');
- }else{
-  el('runs').textContent='0/0';el('overInfo').textContent='0.0 Overs';
-  el('scoreInfo').textContent='मॅच सुरू करा.';
-  el('inningsInfo').textContent='डाव सुरू नाही';
-  el('targetInfo').textContent='';el('commentary').textContent='';
-  el('finishBtn').textContent='Innings समाप्त';
- }
+  fillSelect("playerTeam");
+  fillSelect("teamA");
+  fillSelect("teamB");
+  fillSelect("tossWinner");
 
- let firstView='पहिली इनिंग अजून सुरू नाही.';
- let secondView='पहिली इनिंग पूर्ण झाल्यावर दुसरी इनिंग सुरू करा.';
- let resultView='मॅच पूर्ण झाल्यावर निकाल येथे दिसेल.';
- if(m){
-  let nameA=(t.find(z=>z.id===m.a)||{}).name||'Team A';
-  let nameB=(t.find(z=>z.id===m.b)||{}).name||'Team B';
-  if(m.innings===1){
-   firstView=`<strong>${esc(nameA)}</strong><br>स्कोअर: ${m.runs}/${m.wickets}<br>Overs: ${Math.floor(m.balls/6)}.${m.balls%6}`;
+  const teamList=document.getElementById("teamList");
+  teamList.innerHTML="";
+  db.teams.forEach(t=>{
+    const div=document.createElement("div");
+    div.className="panel";
+    const h=document.createElement("strong");
+    h.textContent=t.name;
+    const p=document.createElement("p");
+    p.textContent="खेळाडू: "+t.players.length;
+    const names=document.createElement("div");
+    names.className="small";
+    names.textContent=t.players.join(", ")||"खेळाडू नाहीत";
+    div.append(h,p,names);
+    teamList.appendChild(div);
+  });
+
+  document.getElementById("playerList").textContent=
+    db.teams.map(t=>t.name+": "+t.players.join(", ")).join(" | ");
+
+  const m=db.current;
+  if(m){
+    document.getElementById("inningsTitle").textContent=
+      "Innings "+m.innings+" • "+m.overs+" Overs";
+    document.getElementById("battingName").textContent=
+      teamName(m.batting)+" Batting";
+    document.getElementById("score").textContent=
+      m.score+"/"+m.wickets;
+    document.getElementById("overs").textContent=
+      "Overs: "+oversText(m.balls)+" / "+m.overs;
+    document.getElementById("target").textContent=
+      m.innings===2?"Target: "+m.target:"";
+    document.getElementById("runRate").textContent=
+      "Run Rate: "+(m.balls?(m.score/(m.balls/6)).toFixed(2):"0.00");
+    document.getElementById("liveMsg").textContent=
+      m.status==="innings-end"?"Innings संपली. पुढील पर्याय निवडा.":"";
   }else{
-   firstView=`<strong>${esc(nameA)}</strong><br>स्कोअर: ${m.firstInnings.runs}/${m.firstInnings.wickets}<br>Overs: ${Math.floor(m.firstInnings.balls/6)}.${m.firstInnings.balls%6}`;
-   secondView=`<strong>${esc(nameB)}</strong><br>स्कोअर: ${m.runs}/${m.wickets}<br>Overs: ${Math.floor(m.balls/6)}.${m.balls%6}<br>लक्ष्य: ${m.target}`;
+    document.getElementById("inningsTitle").textContent="सामना सुरू नाही";
+    document.getElementById("battingName").textContent="Batting Team";
+    document.getElementById("score").textContent="0/0";
+    document.getElementById("overs").textContent="Overs: 0.0";
+    document.getElementById("target").textContent="";
+    document.getElementById("runRate").textContent="";
+    document.getElementById("liveMsg").textContent="";
   }
-  if(m.done&&m.innings===2)resultView='दुसरी इनिंग पूर्ण. निकाल जाहीर करण्यासाठी Live Score मधील बटण दाबा.';
- }else if(db.matches.length){
-  let last=db.matches[db.matches.length-1];
-  let nameA=(t.find(z=>z.id===last.a)||{}).name||'Team A';
-  let nameB=(t.find(z=>z.id===last.b)||{}).name||'Team B';
-  firstView=`<strong>${esc(nameA)}</strong><br>स्कोअर: ${last.firstInnings.runs}/${last.firstInnings.wickets}`;
-  secondView=`<strong>${esc(nameB)}</strong><br>स्कोअर: ${last.secondInnings.runs}/${last.secondInnings.wickets}`;
-  resultView=`<strong>${esc(nameA)} विरुद्ध ${esc(nameB)}</strong><br><span class="result">${esc(last.result)}</span>`;
- }
- if(db.matches.length&&!m){
-  let last=db.matches[db.matches.length-1];
-  let nameA=(t.find(z=>z.id===last.a)||{}).name||'Team A';
-  let nameB=(t.find(z=>z.id===last.b)||{}).name||'Team B';
-  resultView=`<strong>${esc(nameA)} विरुद्ध ${esc(nameB)}</strong><br><span class="result">${esc(last.result)}</span>`;
- }
- el('firstInningsView').innerHTML=firstView;
- el('secondInningsView').innerHTML=secondView;
- el('matchResultView').innerHTML=resultView;
 
- el('pointsList').innerHTML=db.matches.length?db.matches.map(x=>{
-  let a=(t.find(z=>z.id===x.a)||{}).name||'Team A';
-  let b=(t.find(z=>z.id===x.b)||{}).name||'Team B';
-  return `<div class="item"><strong>${esc(a)} विरुद्ध ${esc(b)}</strong><br><span class="muted">पहिली इनिंग: ${x.firstInnings.runs}/${x.firstInnings.wickets}</span><br><span class="muted">दुसरी इनिंग: ${x.secondInnings.runs}/${x.secondInnings.wickets}</span><br><span class="result">${esc(x.result)}</span></div>`;
- }).join(''):'अजून मॅच निकाल उपलब्ध नाही.';
-
- document.querySelectorAll('#teams input,#teams button,#players input,#players select,#players button,#match input,#match select,#match button,#score button').forEach(btn=>{btn.disabled=!isAdmin});
+  renderPoints();
+  renderResults();
 }
-load();
+
+function renderPoints(){
+  const stats={};
+  db.teams.forEach(t=>{
+    stats[t.id]={name:t.name,played:0,won:0,lost:0,tied:0,points:0};
+  });
+  db.matches.forEach(m=>{
+    m.teams.forEach(id=>{
+      if(stats[id])stats[id].played++;
+    });
+    if(m.winner&&stats[m.winner]){
+      stats[m.winner].won++;
+      stats[m.winner].points+=2;
+      const loser=m.teams.find(id=>id!==m.winner);
+      if(stats[loser])stats[loser].lost++;
+    }else{
+      m.teams.forEach(id=>{
+        if(stats[id]){
+          stats[id].tied++;
+          stats[id].points++;
+        }
+      });
+    }
+  });
+  const rows=Object.values(stats).sort((a,b)=>b.points-a.points||b.won-a.won);
+  let html="<table><tr><th>संघ</th><th>MP</th><th>W</th><th>L</th><th>T</th><th>Pts</th></tr>";
+  rows.forEach(s=>{
+    html+="<tr><td class='left'>"+escapeHTML(s.name)+"</td><td>"+s.played+"</td><td>"+s.won+"</td><td>"+s.lost+"</td><td>"+s.tied+"</td><td>"+s.points+"</td></tr>";
+  });
+  html+="</table><p class='small'>विजय = 2 गुण, बरोबरी = प्रत्येकी 1 गुण.</p>";
+  document.getElementById("pointsTable").innerHTML=html;
+}
+
+function renderResults(){
+  const el=document.getElementById("resultList");
+  if(!db.matches.length){el.textContent="अजून निकाल उपलब्ध नाहीत.";return;}
+  el.innerHTML="";
+  [...db.matches].reverse().forEach(m=>{
+    const div=document.createElement("div");
+    div.className="panel";
+    const h=document.createElement("strong");
+    h.textContent=teamName(m.teams[0])+" vs "+teamName(m.teams[1]);
+    const p=document.createElement("p");
+    p.textContent="पहिली इनिंग: "+m.first.score+"/"+m.first.wickets+
+      " ("+oversText(m.first.balls)+")";
+    const p2=document.createElement("p");
+    p2.textContent="दुसरी इनिंग: "+m.second.score+"/"+m.second.wickets+
+      " ("+oversText(m.second.balls)+")";
+    const r=document.createElement("strong");
+    r.textContent=m.result;
+    const d=document.createElement("div");
+    d.className="small";
+    d.textContent=m.date;
+    div.append(h,p,p2,r,d);
+    el.appendChild(div);
+  });
+}
+
+function escapeHTML(s){
+  return String(s).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
 render();
-if('serviceWorker' in navigator){
- window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})});
-}
 </script>
 </body>
 </html>
