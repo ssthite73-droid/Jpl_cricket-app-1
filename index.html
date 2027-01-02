@@ -168,9 +168,12 @@ if(!db||!Array.isArray(db.teams)||!Array.isArray(db.matches)){
  db={teams:[],matches:[],current:null};
 }
 if(!('current' in db))db.current=null;
+if(!Array.isArray(db.teams))db.teams=[];
+if(!Array.isArray(db.matches))db.matches=[];
 db.teams.forEach(t=>{if(!Array.isArray(t.players))t.players=[]});
 
-let savedMode=localStorage.getItem(AUTH_KEY);
+/* Login माहिती DB मधूनही वाचली जाईल */
+let savedMode=localStorage.getItem(AUTH_KEY)||db.authMode||'';
 let isAdmin=savedMode==='admin';
 let publicMode=savedMode==='public';
 let history=[];
@@ -182,6 +185,16 @@ function save(){
   alert('डेटा सेव्ह झाला नाही. फोनमध्ये जागा तपासा.');
  }
  render();
+}
+
+function saveLoginMode(mode){
+ db.authMode=mode;
+ try{
+  localStorage.setItem(AUTH_KEY,mode);
+  localStorage.setItem(DB_KEY,JSON.stringify(db));
+ }catch(e){
+  alert('Login माहिती सेव्ह झाली नाही. Browser storage तपासा.');
+ }
 }
 
 function requireAdmin(){
@@ -196,7 +209,7 @@ function login(){
  if(document.getElementById('pin').value===ADMIN_PIN){
   isAdmin=true;
   publicMode=false;
-  localStorage.setItem(AUTH_KEY,'admin');
+  saveLoginMode('admin');
   document.getElementById('login').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
   showTab('home');
@@ -208,7 +221,7 @@ function login(){
 function publicView(){
  isAdmin=false;
  publicMode=true;
- localStorage.setItem(AUTH_KEY,'public');
+ saveLoginMode('public');
  document.getElementById('login').classList.add('hidden');
  document.getElementById('app').classList.remove('hidden');
  showTab('live');
@@ -217,7 +230,9 @@ function publicView(){
 function logout(){
  isAdmin=false;
  publicMode=false;
+ db.authMode='';
  localStorage.removeItem(AUTH_KEY);
+ localStorage.setItem(DB_KEY,JSON.stringify(db));
  document.getElementById('app').classList.add('hidden');
  document.getElementById('login').classList.remove('hidden');
  document.getElementById('pin').value='';
@@ -556,12 +571,10 @@ function renderPoints(){
 
   a.mp++;
   b.mp++;
-
   a.runsFor+=Number(f.score)||0;
   a.runsAgainst+=Number(s.score)||0;
   a.ballsFor+=nrrBalls(f.wickets,f.balls,m.overs);
   a.ballsAgainst+=nrrBalls(s.wickets,s.balls,m.overs);
-
   b.runsFor+=Number(s.score)||0;
   b.runsAgainst+=Number(f.score)||0;
   b.ballsFor+=nrrBalls(s.wickets,s.balls,m.overs);
@@ -643,7 +656,7 @@ function renderResults(){
  });
 }
 
-/* APP सुरू होताना आधीचा Login परत उघडणे */
+/* App सुरू होताना Login स्थिती तपासा */
 render();
 
 if(isAdmin||publicMode){
