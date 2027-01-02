@@ -481,6 +481,10 @@ function finishMatch(){
  if(m.status==='live'||m.status==='bowler-pending')return alert('दुसरी इनिंग संपवा किंवा Target पूर्ण करा.');
  if(!confirm('सामन्याचा निकाल निश्चित करायचा?'))return;
  let f=m.first,s={score:Number(m.score),wickets:Number(m.wickets),balls:Number(m.balls),batting:m.batting,bowling:m.bowling,playerStats:m.playerStats||{},bowlerStats:m.bowlerStats||{}},winner=null,result='सामना बरोबरीत';
+
+ // दुरुस्ती: दुसऱ्या डावाची आकडेवारीही Career Stats साठी उपलब्ध करून देणे.
+ m.second=s;
+
  if(s.score>f.score){winner=s.batting;result=teamName(winner)+' '+(10-s.wickets)+' विकेटने जिंकला.'}
  else if(s.score<f.score){winner=f.batting;result=teamName(winner)+' '+(f.score-s.score)+' धावांनी जिंकला.'}
  let mom=null;
@@ -559,12 +563,8 @@ function renderLive(){
  '<div class="live-player">🎯 Bowler: <b>'+escapeHTML(bowler?.name||'निवड नाही')+'</b></div>';
  let msg=m.status==='innings-end'?(m.innings===1?'पहिली इनिंग संपली. खालील बटण दाबून दुसरी इनिंग सुरू करा.':'दुसरी इनिंग संपली. Match Result करा.'):m.status==='bowler-pending'?'पुढील Over साठी Bowler निवडा.':'सामना सुरू आहे.';
  document.getElementById('liveMsg').textContent=msg;
-
- // मुख्य दुरुस्ती: Admin Controls दिसत राहतील.
- // फक्त पहिली/दुसरी इनिंग संपल्यावर चेंडू नोंदवण्याची बटणे लपतील.
  document.getElementById('scoringControls').classList.toggle('hidden',!isAdmin);
  document.getElementById('ballControls').classList.toggle('hidden',m.status==='innings-end');
-
  if(isAdmin&&m.status==='bowler-pending'){
   let b=document.createElement('button');
   b.className='good';
